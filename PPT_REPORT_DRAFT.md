@@ -198,15 +198,14 @@
 
 ### 3. 시연 시나리오 및 재현
 
-**시연 영상**: [https://youtu.be/WT86uHrvMK4](https://youtu.be/WT86uHrvMK4)  
-*(src/app.py 실행 화면 + output/ 산출물 확인 화면)*
+**시연 영상**: https://youtu.be/WT86uHrvMK4  
+*(src/app.py 실행 → output/final_report.md, output/output.json 결과 확인)*
 
-| 시나리오 | 핵심 포인트 | 영상 타임스탬프 |
-|----------|-------------|-----------------|
-| 정상 실행 | 20건 전체 파이프라인 → output 생성 | 00:00~ |
-| 기준일 변경 | 과거일 지정 시 마감 경과 공고 추가 탈락 | 00:45~ |
-| 에러 격리 | API 키 오류 → 폴백 분석 포함 리포트 생성 | 01:30~ |
-| 본문 부재 | MD 삭제 → 메타데이터만으로 대체 평가 | 02:10~ |
+| 시연 내용 | 핵심 포인트 |
+|-----------|-------------|
+| 파이프라인 실행 | `python src/app.py` 실행 시 20건 전체 처리 로그 출력 |
+| 결과 확인 | `output/final_report.md` 대시보드·상세분석·탈락표 확인 |
+| 구조화 데이터 | `output/output.json` 스키마 준수 JSON 20건 확인 |
 
 **재현 명령어** (상세는 README.md 참조)
 ```bash

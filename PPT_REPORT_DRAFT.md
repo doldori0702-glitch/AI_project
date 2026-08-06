@@ -78,6 +78,7 @@
 | **출력 스키마 준수** | 100% | JSON 스키마 검증 | **달성** (전건 필수키 보유, REJECTED→llm_analysis null) |
 | **파이프라인 안정성** | 예외 격리, 중단 없음 | 강제 에러 주입 테스트 | **달성** (개별 건 에러 시 로그만 남기고 계속) |
 | **적극추천 선별 품질** | 핵심분야+실적 매칭 공고 1건 이상 포착 | 전문가 리뷰 | **달성** (자율주행 레벨4 1건 적극추천) |
+| **UI 대시보드 제공** | 웹 인터페이스 구현 | 브라우저 접속 확인 | **달성** (Streamlit 5탭 구성: 대시보드/전체결과/추천상세/통계/원본데이터) |
 
 ### 2) MVP 범위 (Must Keep)
 - 일일 배치 1회 실행, 정적 20건 데이터셋 대상
@@ -128,6 +129,7 @@
 | **llm.py** | ✅ 적용 | `get_llm_client()` URL 보정, `analyze_bid_qualification()` 프롬프트 구성·호출·파싱·폴백 | API 호출 캡슐화, 모델 제약 준수, 장애 격리 |
 | **reporter.py** | ✅ 적용 | `save_output_json()` 스키마 준수, `save_markdown_report()` 3섹션(대시보드/상세/탈락) 자동 생성 | 산출물 표준화, 디렉토리 자동 생성 |
 | **app.py** | ✅ 적용 | `main(ref_date)` 단일 진입점, 20건 루프·개별 try-except·로깅·요약 출력 | 오케스트레이션, 실패 격리, 운영 가시성 |
+| **ui_app.py** | ✅ 적용 | Streamlit 5탭(대시보드/전체결과/추천상세/통계분석/원본데이터), Plotly 차트, 실시간 필터링 | 영업팀 가시성·인터랙션 제공, 별도 배포 가능 |
 | **OCR/VLM** | ❌ 미적용 | 모든 공고문 기 보유 `bids_md/*.md` 텍스트 기반 | 스캔본 없음, 텍스트 PDF→MD 변환 완료 |
 | **Vector Search / Embedding** | ❌ 미적용 | 면허·키워드 매칭은 정형 키워드 기반으로 충분 | 임베딩 오버헤드 불필요, 정확도 높음 |
 | **RAG (Retrieval-Augmented Generation)** | ❌ 미적용 | 공고문 전체를 컨텍스트로 직접 주입 (평균 2~4k 토큰) | 문서 길이 짧음, 청킹·검색 단계 생략 가능 |
@@ -175,7 +177,7 @@
 ## III. WHAT | 성과 측정 및 재현
 
 ### 1. 핵심 지표 및 실측 수치
-
+ 
 | 지표 | 정의 | 목표 | 실측 | 달성 여부 |
 |------|------|------|------|-----------|
 | **1차 필터 정확도** | 수동 검증(면허/예산/마감) 대비 일치율 | 100% | 100% (20/20) | ✅ |
@@ -186,14 +188,20 @@
 | **적극추천 선별 Recall** | 전문가가 '적극추천'이라 판단한 공고 중 에이전트가 맞춘 비율 | ≥ 1건 | 1/1 (자율주행 레벨4) | ✅ |
 | **False Positive(과추천) 방지** | '패스' 공고가 '적극추천'된 건수 | 0건 | 0건 | ✅ |
 
+### 1-1. 부가 산출물 (추가 구현)
+| 산출물 | 설명 |
+|--------|------|
+| **Streamlit UI** | `ui_app.py` - 대시보드/필터링/통계차트/원본데이터 5탭 구성, `streamlit run ui_app.py`로 실행 |
+| **requirements.txt** | 의존성 관리 (openai, python-dotenv, streamlit, pandas, plotly) |
+
 ### 2. 등급별 분포 (실측)
 ```
 전체 20건
 ├─ 1차 탈락(REJECTED): 4건 (물품구매 - 면허 미보유)
 └─ 1차 통과(PASSED): 16건
    ├─ 적극추천: 1건  (자율주행 레벨4 R&D)
-   ├─ 검토: 12건    (핵심분야 부분매칭 또는 리스크 존재)
-   └─ 패스: 3건     (핵심분야 불일치, 금지분야, 대형시설공사)
+   ├─ 검토: 11건    (핵심분야 부분매칭 또는 리스크 존재)
+   └─ 패스: 4건     (핵심분야 불일치, 금지분야, 대형시설공사)
 ```
 
 ### 3. 시연 시나리오 및 재현
@@ -269,13 +277,17 @@ MODEL_NAME=openai/gpt-5.6-luna
 EOF
 
 # 3. 의존성
-pip install python-dotenv openai
+pip install -r requirements.txt
+# 또는 개별 설치: pip install python-dotenv openai streamlit pandas plotly
 
-# 4. 실행
+# 4. 실행 (파이프라인)
 python src/app.py              # 기본(2025-08-01)
 python src/app.py 2025-08-05   # 기준일 지정
 
-# 5. 결과 확인
+# 5. 실행 (웹 UI)
+streamlit run ui_app.py        # 브라우저에서 http://localhost:8501 접속
+
+# 6. 결과 확인
 cat output/output.json | jq '.[] | {bid_id, title, status, grade: .llm_analysis.recommendation_grade}'
 cat output/final_report.md
 ```

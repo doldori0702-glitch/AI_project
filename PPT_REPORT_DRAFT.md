@@ -259,8 +259,8 @@ project/
 
 ### 3. 시연 시나리오 및 재현
 
-**시연 영상**: https://youtu.be/WT86uHrvMK4  
-*(src/app.py 실행 → output/final_report.md, output/output.json 결과 확인)*
+**시연 영상**: https://youtu.be/M24sBUObxuM  
+*src/app.py 및 ui_app.py 실행 → output/final_report.md, output/output.json, R7 실패 케이스 방어 처리, localhost ui 결과 확인*
 
 | 시연 내용 | 핵심 포인트 |
 |-----------|-------------|

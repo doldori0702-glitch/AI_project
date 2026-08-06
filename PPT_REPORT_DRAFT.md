@@ -196,39 +196,27 @@
    └─ 패스: 3건     (핵심분야 불일치, 금지분야, 대형시설공사)
 ```
 
-### 3. 시연 시나리오 (데모용)
-| 단계 | 입력 | 예상 출력 | 비고 |
-|------|------|-----------|------|
-| **정상 실행** | `python src/app.py` | 콘솔 로그 + `output/` 생성 | 기본 시연 |
-| **기준일 변경** | `python src/app.py 2025-07-20` | 마감일 지난 공고 추가 탈락 | 파라미터 효과 시연 |
-| **에러 주입** | `.env` API_KEY 오타 수정 후 실행 | 폴백 분석(`grade=검토`) 포함 리포트 생성 | 장애 격리 시연 |
-| **MD 파일 삭제** | `bids_md/20250001-2096.md` 삭제 후 실행 | 해당 건 메타데이터만으로 평가(요약에 '메타데이터만으로 평가' 명시) | 대체 로직 시연 |
+### 3. 시연 시나리오 및 재현
 
-### 4. 재현 방식 (Reproducibility)
+**시연 영상**: [https://youtu.be/WT86uHrvMK4](https://youtu.be/WT86uHrvMK4)  
+*(src/app.py 실행 화면 + output/ 산출물 확인 화면)*
+
+| 시나리오 | 핵심 포인트 | 영상 타임스탬프 |
+|----------|-------------|-----------------|
+| 정상 실행 | 20건 전체 파이프라인 → output 생성 | 00:00~ |
+| 기준일 변경 | 과거일 지정 시 마감 경과 공고 추가 탈락 | 00:45~ |
+| 에러 격리 | API 키 오류 → 폴백 분석 포함 리포트 생성 | 01:30~ |
+| 본문 부재 | MD 삭제 → 메타데이터만으로 대체 평가 | 02:10~ |
+
+**재현 명령어** (상세는 README.md 참조)
 ```bash
-# 1. 저장소 클론
 git clone https://github.com/doldori0702-glitch/AI_project.git
-cd AI_project
-
-# 2. 환경 설정 (.env 작성 필수)
-cat > .env << 'EOF'
-OPENAI_API_KEY=your_key_here
-OPENAI_BASE_URL=https://mlapi.run/your-uuid
-MODEL_NAME=openai/gpt-5.6-luna
-EOF
-
-# 3. 의존성 설치
-pip install python-dotenv openai
-
-# 4. 실행 (기준일 기본 2025-08-01)
+cd AI_project && pip install python-dotenv openai
+# .env 작성 후
 python src/app.py
-
-# 5. 산출물 확인
-cat output/output.json | jq .
-cat output/final_report.md
 ```
-- **고정 시드/비결정성 없음**: LLM temperature 미전송(기본 1) → 완전 결정론적 아님, 하지만 프롬프트 강제로 일관성 확보
-- **데이터 버전**: `raw/` 하위 파일들 커밋됨 → 완전 재현 가능
+- **데이터 버전 고정**: `raw/` 하위 파일들 커밋됨 → 완전 재현 가능
+- **비결정성**: LLM temperature 미전송(기본 1), 프롬프트로 일관성 유도
 
 ---
 

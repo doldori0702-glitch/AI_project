@@ -207,16 +207,6 @@
 | 결과 확인 | `output/final_report.md` 대시보드·상세분석·탈락표 확인 |
 | 구조화 데이터 | `output/output.json` 스키마 준수 JSON 20건 확인 |
 
-**재현 명령어** (상세는 README.md 참조)
-```bash
-git clone https://github.com/doldori0702-glitch/AI_project.git
-cd AI_project && pip install python-dotenv openai
-# .env 작성 후
-python src/app.py
-```
-- **데이터 버전 고정**: `raw/` 하위 파일들 커밋됨 → 완전 재현 가능
-- **비결정성**: LLM temperature 미전송(기본 1), 프롬프트로 일관성 유도
-
 ---
 
 ## IV. SO WHAT | 한계 진단 및 후속 과제
